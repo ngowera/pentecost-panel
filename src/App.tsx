@@ -30,6 +30,9 @@ function App() {
   const [mobileNav, setMobileNav] = useState(false)
   const isAdmin = session?.user.app_metadata?.role === 'admin'
   const current = sections.find((item) => item.name === section)!
+  const signOut = () => {
+    if (supabase) void supabase.auth.signOut()
+  }
 
   useEffect(() => {
     if (!supabase) return
@@ -68,14 +71,14 @@ function App() {
 
   if (!configReady || !supabase) return <SetupScreen />
   if (!session) return <SignIn email={email} password={password} setEmail={setEmail} setPassword={setPassword} onSubmit={signIn} busy={authBusy} alert={alert} />
-  if (!isAdmin) return <AccessDenied email={session.user.email ?? ''} onSignOut={() => void supabase.auth.signOut()} />
+  if (!isAdmin) return <AccessDenied email={session.user.email ?? ''} onSignOut={signOut} />
 
   return <div className="shell">
     <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
       <div className="brand"><div className="brand-mark">P</div><div><strong>PICC</strong><span>CONTENT STUDIO</span></div><button className="icon-button mobile-close" onClick={() => setMobileNav(false)} aria-label="Close menu"><X size={18} /></button></div>
       <div className="workspace-label">WORKSPACE</div>
       <nav>{sections.map(({ name, icon: Icon }) => <button key={name} className={`nav-item ${section === name ? 'active' : ''}`} onClick={() => { setSection(name); setMobileNav(false) }}><Icon size={18} /><span>{name}</span><ChevronDown size={14} className="nav-chevron" /></button>)}</nav>
-      <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={16} /><span>Securely connected to<br />PICC Supabase</span></div><button className="nav-item" onClick={() => void supabase.auth.signOut()}><LogOut size={18} /><span>Sign out</span></button><div className="account"><div className="avatar">{(session.user.email ?? 'A')[0].toUpperCase()}</div><div className="account-text"><strong>{session.user.email}</strong><span>Administrator</span></div><Settings2 size={17} /></div></div>
+      <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={16} /><span>Securely connected to<br />PICC Supabase</span></div><button className="nav-item" onClick={signOut}><LogOut size={18} /><span>Sign out</span></button><div className="account"><div className="avatar">{(session.user.email ?? 'A')[0].toUpperCase()}</div><div className="account-text"><strong>{session.user.email}</strong><span>Administrator</span></div><Settings2 size={17} /></div></div>
     </aside>
     {mobileNav && <button className="scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation" />}
     <main className="main">
@@ -99,7 +102,7 @@ function SignIn({ email, password, setEmail, setPassword, onSubmit, busy, alert 
   return <div className="auth-screen"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">P</div><div><strong>PICC</strong><span>CONTENT STUDIO</span></div></div><div className="eyebrow">ADMINISTRATOR ACCESS</div><h1>Welcome back</h1><p>Sign in with your PICC admin account to manage app content.</p>{alert && <div className="alert error">{alert.message}</div>}<form onSubmit={onSubmit}><label>Email address<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@piccworldwide.org" /></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" /></label><button className="primary-button full-button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in securely'}</button></form><div className="auth-help"><ShieldCheck size={15} /> Access is restricted to authorized administrators.</div></div></div>
 }
 
-function SetupScreen() { return <div className="auth-screen"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">P</div><div><strong>PICC</strong><span>CONTENT STUDIO</span></div></div><h1>Connect Supabase</h1><p>Set the project URL and public anon key in <code>admin-web/.env.local</code>, then restart the dev server.</p><pre>VITE_SUPABASE_URL=https://…supabase.co<br />VITE_SUPABASE_ANON_KEY=…</pre><div className="auth-help"><CircleHelp size={15} /> Never put the service-role key in this web app.</div></div></div> }
+function SetupScreen() { return <div className="auth-screen"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">P</div><div><strong>PICC</strong><span>CONTENT STUDIO</span></div></div><h1>Connect Supabase</h1><p>Set the project URL and public anon key in <code>.env.local</code>, then restart the dev server.</p><pre>VITE_SUPABASE_URL=https://…supabase.co<br />VITE_SUPABASE_ANON_KEY=…</pre><div className="auth-help"><CircleHelp size={15} /> Never put the service-role key in this web app.</div></div></div> }
 
 function AccessDenied({ email, onSignOut }: { email: string; onSignOut: () => void }) { return <div className="auth-screen"><div className="auth-card"><div className="denied-icon"><ShieldCheck size={25} /></div><h1>Admin access required</h1><p><strong>{email}</strong> is signed in but does not have the administrator role needed to manage content.</p><p>Ask a project owner to set this account’s <code>app_metadata.role</code> to <code>admin</code>, then sign in again.</p><button className="secondary-button" onClick={onSignOut}><LogOut size={16} /> Sign out</button></div></div> }
 

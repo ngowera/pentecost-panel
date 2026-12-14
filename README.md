@@ -30,14 +30,12 @@ These buckets and columns are from the existing migrations in `app/supabase/migr
 
 ## GitHub Pages deployment
 
-The repository workflow at `.github/workflows/deploy-admin-web.yml` builds this folder and deploys `dist/` to GitHub Pages after changes to `admin-web/` land on `main` or `master`.
+The workflow at `.github/workflows/deploy-pages.yml` builds the app and deploys it to GitHub Pages whenever changes land on `main`. It also supports manual runs from the **Actions** tab.
 
-1. In GitHub repository **Settings → Pages**, select **GitHub Actions** as the source.
-2. In **Settings → Secrets and variables → Actions → Variables**, add:
+1. In GitHub repository **Settings → Secrets and variables → Actions → Variables**, add:
    - `SUPABASE_URL`: your Supabase project URL.
    - `SUPABASE_ANON_KEY`: your public anon/publishable key. This key is included in the static site bundle by design; RLS and auth must restrict access.
-3. For a standard project site (`https://OWNER.github.io/REPOSITORY/`), the workflow sets Vite's base path from the repository name. If using a custom domain or a user site (`OWNER.github.io`), optionally add a `VITE_BASE_PATH` Actions variable with `/`.
-4. Push to `main`/`master`, then check the repository's **Actions** tab for deployment status and URL.
-5. Add the deployed URL to Supabase **Authentication → URL Configuration → Redirect URLs**. For email/password sign-in, configure the Site URL to the deployed origin as appropriate.
+2. Push to `main` or run **Deploy to GitHub Pages** from the **Actions** tab. The workflow enables Pages, builds the app with the `/pentecost-panel/` base path, and deploys it.
+3. Add the deployed URL to Supabase **Authentication → URL Configuration → Redirect URLs**. For email/password sign-in, configure the Site URL to the deployed origin as appropriate.
 
-The workflow installs dependencies in GitHub Actions and builds the static app. Run `npm run build` locally to create `dist/`. Do not commit `.env.local`. Never put a service-role/secret key in this static web app; GitHub Pages cannot keep server secrets.
+Without the two Actions variables, the deployed site shows the Supabase setup screen. The workflow installs dependencies in GitHub Actions and builds the static app. Run `npm run build` locally to create `dist/`. Do not commit `.env.local`. Never put a service-role/secret key in this static web app; GitHub Pages cannot keep server secrets.
